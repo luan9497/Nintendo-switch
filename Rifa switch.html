@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Rifa Nintendo Switch - Doble Oportunidad</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #e67e22;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .precio {
+            text-align: center;
+            font-size: 24px;
+            color: #27ae60;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .share-section {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        .share-section input {
+            width: 70%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .form-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .form-group input {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        .form-group input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:hover { background: #5a67d8; transform: scale(1.02); }
+        .btn-success { background: #48bb78; color: white; }
+        .btn-success:hover { background: #38a169; }
+        .btn-danger { background: #fc8181; color: white; }
+        .btn-danger:hover { background: #f56565; }
+        .btn-warning { background: #ed8936; color: white; }
+        .btn-warning:hover { background: #dd6b20; }
+        .btn-info { background: #4299e1; color: white; }
+        .btn-info:hover { background: #3182ce; }
+        .btn-share { background: #25D366; color: white; }
+        .btn-share:hover { background: #128C7E; }
+        .btn-gold { background: #f6ad55; color: #333; }
+        .btn-gold:hover { background: #ed8936; }
+        
+        .grid-boletas {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 8px;
+            margin: 20px 0;
+        }
+        .boleta-item {
+            padding: 10px 5px;
+            text-align: center;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 2px solid #e2e8f0;
+        }
+        .boleta-item.disponible {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        .boleta-item.disponible:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .boleta-item.vendida {
+            background: #fed7d7;
+            color: #9b2c2c;
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+        .boleta-item.ganadora {
+            background: #fbd38d;
+            border-color: #d69e2e;
+            animation: pulse 1s ease-in-out infinite;
+        }
+        .boleta-item .num-boleta {
+            font-size: 18px;
+        }
+        .boleta-item .oportunidad {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            background: #edf2f7;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        .stats .stat-item {
+            text-align: center;
+        }
+        .stats .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .participants-list {
+            margin: 20px 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .participant-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: #f7fafc;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 4px solid #667eea;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .participant-item .info {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .participant-item .badge {
+            background: #667eea;
+            color: white;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .participant-item .remove-btn {
+            background: #fc8181;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .participant-item .remove-btn:hover {
+            background: #f56565;
+            transform: scale(1.1);
+        }
+        
+        .winner-box {
+            text-align: center;
+            padding: 20px;
+            background: #fefcbf;
+            border-radius: 12px;
+            border: 3px dashed #d69e2e;
+            margin: 20px 0;
+        }
+        .winner-box .winner-name {
+            font-size: 28px;
+            color: #d69e2e;
+            font-weight: bold;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .empty-msg {
+            text-align: center;
+            color: #a0aec0;
+            padding: 30px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #999;
+            font-size: 12px;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @media (max-width: 600px) {
+            .form-group input { min-width: 100%; }
+            .share-section input { width: 100%; }
+            .grid-boletas { grid-template-columns: repeat(5, 1fr); }
+            .boleta-item { padding: 8px 4px; }
+            .boleta-item .num-boleta { font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Rifa Nintendo Switch V1</h1>
+        <p class="subtitle">🎯 ¡Doble oportunidad de ganar!</p>
+        <p class="precio">💰 $25.000 por boleta (2 números)</p>
+
+        <!-- SECCIÓN COMPARTIR -->
+        <div class="share-section">
+            <h4>📤 Compartir esta rifa</h4>
+            <p>Envía este enlace a tus amigos para que compren boletas:</p>
+            <input type="text" id="linkCompartir" readonly onclick="copiarEnlace()">
+            <br>
+            <button class="btn btn-share" onclick="compartirWhatsApp()">📱 WhatsApp</button>
+            <button class="btn btn-primary" onclick="copiarEnlace()">📋 Copiar enlace</button>
+        </div>
+
+        <!-- FORMULARIO -->
+        <div class="form-group">
+            <input type="text" id="nombre" placeholder="Nombre *">
+            <input type="text" id="apellido" placeholder="Apellido *">
+            <input type="text" id="celular" placeholder="Celular">
+            <input type="number" id="boleta" placeholder="N° Boleta (1-50)" min="1" max="50">
+            <button class="btn btn-success" onclick="comprarBoleta()">➕ Comprar</button>
+        </div>
+
+        <!-- ESTADÍSTICAS -->
+        <div class="stats">
+            <div class="stat-item">
+                <div>📊 Vendidas</div>
+                <div class="stat-number" id="vendidas" style="color:#2980b9;">0</div>
+            </div>
+            <div class="stat-item">
+                <div>✅ Disponibles</div>
+                <div class="stat-number" id="disponibles" style="color:#27ae60;">50</div>
+            </div>
+            <div class="stat-item">
+                <div>💰 Recaudado</div>
+                <div class="stat-number" id="recaudado" style="color:#e67e22;">$0</div>
+            </div>
+            <div class="stat-item">
+                <div>🏆 Ganador</div>
+                <div class="stat-number" id="ganadorDisplay" style="color:#f39c12;">❓</div>
+            </div>
+        </div>
+
+        <!-- GRID DE BOLETAS -->
+        <h3>🔢 Boletas disponibles</h3>
+        <p style="text-align:center; font-size:14px; color:#666;">
+            🟢 Disponible | 🔴 Vendida | 🟡 Ganadora
+        </p>
+        <div id="gridBoletas" class="grid-boletas"></div>
+
+        <!-- GANADOR -->
+        <div id="winnerBox" class="winner-box" style="display:none;">
+            <h2>🏆 ¡GANADOR! 🏆</h2>
+            <div class="winner-name" id="winnerName">-</div>
+            <button class="btn btn-success" onclick="ocultarGanador()" style="margin-top:10px;">OK</button>
+        </div>
+
+        <!-- LISTA DE PARTICIPANTES -->
+        <h3>📋 Participantes</h3>
+        <div id="participantsList" class="participants-list">
+            <div class="empty-msg">No hay boletas vendidas aún. ¡Compra la primera!</div>
+        </div>
+
+        <!-- ACCIONES -->
+        <div class="actions">
+            <button class="btn btn-gold" onclick="sortear()">🎲 SORTEAR</button>
+            <button class="btn btn-warning" onclick="agregarEjemplos()">📝 Ejemplos</button>
+            <button class="btn btn-info" onclick="exportarLista()">📥 Exportar</button>
+            <button class="btn btn-danger" onclick="reiniciarRifa()">🔄 Reiniciar</button>
+        </div>
+
+        <div class="footer">
+            🔒 Los datos se guardan en tu navegador. Al recargar se pierden.
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // CONFIGURACIÓN
+        // ============================================================
+        const TOTAL_BOLETAS = 50;
+        const PRECIO = 25000;
+
+        // ============================================================
+        // ESTADO
+        // ============================================================
+        let boletas = [];
+        let ganadorActual = null;
+
+        // ============================================================
+        // INICIALIZAR
+        // ============================================================
+        function init() {
+            // Crear boletas
+            for (let i = 1; i <= TOTAL_BOLETAS; i++) {
+                const num1 = String(i - 1).padStart(2, '0');
+                const num2 = String(100 - i).padStart(2, '0');
+                boletas.push({
+                    boleta: i,
+                    num1: num1,
+                    num2: num2,
+                    oportunidad: num1 + ' - ' + num2,
+                    estado: 'Disponible', // Disponible, Vendida
+                    nombre: '',
+                    apellido: '',
+                    celular: '',
+                    fecha: ''
+                });
+            }
+
+            // Mostrar enlace
+            document.getElementById('linkCompartir').value = window.location.href;
+
+            actualizarVista();
+        }
+
+        // ============================================================
+        // FUNCIONES PRINCIPALES
+        // ============================================================
+
+        function comprarBoleta() {
+            const nombre = document.getElementById('nombre').value.trim();
+            const apellido = document.getElementById('apellido').value.trim();
+            const celular = document.getElementById('celular').value.trim();
+            const numBoleta = parseInt(document.getElementById('boleta').value);
+
+            // Validaciones
+            if (!nombre || !apellido) {
+                alert('⚠️ Por favor, ingresa nombre y apellido.');
+                return;
+            }
+
+            if (isNaN(numBoleta) || numBoleta < 1 || numBoleta > TOTAL_BOLETAS) {
+                alert(`⚠️ Ingresa una boleta entre 1 y ${TOTAL_BOLETAS}.`);
+                return;
+            }
+
+            const boleta = boletas.find(b => b.boleta === numBoleta);
+            if (!boleta || boleta.estado === 'Vendida') {
+                alert(`❌ La boleta N° ${numBoleta} ya está vendida.`);
+                return;
+            }
+
+            // Vender boleta
+            boleta.estado = 'Vendida';
+            boleta.nombre = nombre;
+            boleta.apellido = apellido;
+            boleta.celular = celular || 'No registrado';
+            boleta.fecha = new Date().toLocaleString();
+
+            // Limpiar campos
+            document.getElementById('nombre').value = '';
+            document.getElementById('apellido').value = '';
+            document.getElementById('celular').value = '';
+            document.getElementById('boleta').value = '';
+
+            ganadorActual = null;
+            actualizarVista();
+            alert(`✅ ${nombre} ${apellido} compró la boleta N° ${numBoleta} (${boleta.oportunidad})!`);
+        }
+
+        function eliminarParticipante(boletaId) {
+            const boleta = boletas.find(b => b.boleta === boletaId);
+            if (!boleta) return;
+
+            if (confirm(`¿Seguro que quieres eliminar a ${boleta.nombre} ${boleta.apellido}?`)) {
+                boleta.estado = 'Disponible';
+                boleta.nombre = '';
+                boleta.apellido = '';
+                boleta.celular = '';
+                boleta.fecha = '';
+                ganadorActual = null;
+                document.getElementById('winnerBox').style.display = 'none';
+                actualizarVista();
+            }
+        }
+
+        function sortear() {
+            const vendidas = boletas.filter(b => b.estado === 'Vendida');
+
+            if (vendidas.length === 0) {
+                alert('⚠️ No hay boletas vendidas para sortear.');
+                return;
+            }
+
+            const idx = Math.floor(Math.random() * vendidas.length);
+            ganadorActual = vendidas[idx];
+
+            document.getElementById('winnerName').textContent = 
+                `${ganadorActual.nombre} ${ganadorActual.apellido} (Boleta N° ${ganadorActual.boleta} - ${ganadorActual.oportunidad})`;
+            document.getElementById('winnerBox').style.display = 'block';
+            document.getElementById('ganadorDisplay').textContent = ganadorActual.nombre;
+
+            actualizarVista();
+        }
+
+        function ocultarGanador() {
+            document.getElementById('winnerBox').style.display = 'none';
+        }
+
+        function reiniciarRifa() {
+            const vendidas = boletas.filter(b => b.estado === 'Vendida');
+            if (vendidas.length === 0) {
+                alert('Ya no hay boletas vendidas.');
+                return;
+            }
+
+            if (confirm('⚠️ ¿Seguro que quieres reiniciar? Se eliminarán TODOS los participantes.')) {
+                boletas.forEach(b => {
+                    b.estado = 'Disponible';
+                    b.nombre = '';
+                    b.apellido = '';
+                    b.celular = '';
+                    b.fecha = '';
+                });
+                ganadorActual = null;
+                document.getElementById('winnerBox').style.display = 'none';
+                document.getElementById('ganadorDisplay').textContent = '❓';
+                actualizarVista();
+            }
+        }
+
+        function agregarEjemplos() {
+            const ejemplos = [
+                { nombre: 'María', apellido: 'González', celular: '3001234567', boleta: 7 },
+                { nombre: 'Carlos', apellido: 'Pérez', celular: '3007654321', boleta: 23 },
+                { nombre: 'Laura', apellido: 'Martínez', celular: '3109876543', boleta: 42 },
+                { nombre: 'Javier', apellido: 'Sánchez', celular: '3154567890', boleta: 56 },
+                { nombre: 'Ana', apellido: 'Ramírez', celular: '3201230987', boleta: 88 },
+                { nombre: 'David', apellido: 'Torres', celular: '3123456789', boleta: 13 },
+                { nombre: 'Elena', apellido: 'Flores', celular: '3145678901', boleta: 34 },
+                { nombre: 'Miguel', apellido: 'Cruz', celular: '3167890123', boleta: 67 }
+            ];
+
+            let agregados = 0;
+            for (const ej of ejemplos) {
+                if (ej.boleta <= TOTAL_BOLETAS) {
+                    const boleta = boletas.find(b => b.boleta === ej.boleta);
+                    if (boleta && boleta.estado === 'Disponible') {
+                        boleta.estado = 'Vendida';
+                        boleta.nombre = ej.nombre;
+                        boleta.apellido = ej.apellido;
+                        boleta.celular = ej.celular;
+                        boleta.fecha = new Date().toLocaleString();
+                        agregados++;
+                    }
+                }
+            }
+
+            alert(`✅ Se agregaron ${agregados} participantes de ejemplo.`);
+            ganadorActual = null;
+            actualizarVista();
+        }
+
+        function exportarLista() {
+            const vendidas = boletas.filter(b => b.estado === 'Vendida');
+
+            if (vendidas.length === 0) {
+                alert('No hay boletas vendidas para exportar.');
+                return;
+            }
+
+            let texto = '=== LISTA DE PARTICIPANTES - RIFA NINTENDO SWITCH ===\n\n';
+            texto += `Total: ${vendidas.length} boletas vendidas\n`;
+            texto += `Recaudado: $${(vendidas.length * PRECIO).toLocaleString()}\n\n`;
+            
+            vendidas.forEach((b, i) => {
+                texto += `${i+1}. ${b.nombre} ${b.apellido} | Boleta N° ${b.boleta} | ${b.oportunidad} | Cel: ${b.celular} | ${b.fecha}\n`;
+            });
+
+            // Descargar
+            const blob = new Blob([texto], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `participantes_rifa_${new Date().toISOString().slice(0,10)}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // ============================================================
+        // COMPARTIR
+        // ============================================================
+
+        function copiarEnlace() {
+            const link = document.getElementById('linkCompartir');
+            link.select();
+            document.execCommand('copy');
+            alert('✅ Enlace copiado al portapapeles!');
+        }
+
+        function compartirWhatsApp() {
+            const url = window.location.href;
+            const mensaje = `🎮 ¡Participa en la Rifa de una Nintendo Switch V1!\n` +
+                           `💰 Solo $25.000 por boleta (2 números)\n` +
+                           `🎯 ¡Doble oportunidad de ganar!\n` +
+                           `📱 Compra tu boleta aquí: ${url}\n\n` +
+                           `¡Suerte! 🍀`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(mensaje)}`, '_blank');
+        }
+
+        // ============================================================
+        // ACTUALIZAR VISTA
+        // ============================================================
+
+        function actualizarVista() {
+            actualizarGrid();
+            actualizarLista();
+            actualizarStats();
+        }
+
+        function actualizarGrid() {
+            const grid = document.getElementById('gridBoletas');
+            let html = '';
+
+            for (const b of boletas) {
+                let clase = 'boleta-item';
+                if (b.estado === 'Disponible') clase += ' disponible';
+                else if (b.estado === 'Vendida') clase += ' vendida';
+                
+                if (ganadorActual && ganadorActual.boleta === b.boleta) {
+                    clase += ' ganadora';
+                }
+
+                html += `
+                    <div class="${clase}" title="${b.estado === 'Disponible' ? 'Disponible' : 'Vendida'}">
+                        <div class="num-boleta">${b.boleta}</div>
+                        <div class="oportunidad">${b.oportunidad}</div>
+                    </div>
+                `;
+            }
+
+            grid.innerHTML = html;
+        }
+
+        function actualizarLista() {
+            const list = document.getElementById('participantsList');
+            const vendidas = boletas.filter(b => b.estado === 'Vendida');
+
+            if (vendidas.length === 0) {
+                list.innerHTML = '<div class="empty-msg">No hay boletas vendidas aún. ¡Compra la primera!</div>';
+                return;
+            }
+
+            let html = '';
+            for (const b of vendidas) {
+                const esGanador = ganadorActual && ganadorActual.boleta === b.boleta;
+                const estiloBorde = esGanador ? 'border-left: 4px solid #f39c12; background: #fefcbf;' : '';
+                html += `
+                    <div class="participant-item" style="${estiloBorde}">
+                        <div class="info">
+                            <span><strong>${b.nombre} ${b.apellido}</strong></span>
+                            <span class="badge">Boleta N° ${b.boleta}</span>
+                            <span style="font-size:12px; color:#666;">${b.oportunidad}</span>
+                            ${b.celular !== 'No registrado' ? `<span>📱 ${b.celular}</span>` : ''}
+                            ${esGanador ? '<span style="color:#f39c12;">🏆 GANADOR</span>' : ''}
+                        </div>
+                        <button class="remove-btn" onclick="eliminarParticipante(${b.boleta})">✕</button>
+                    </div>
+                `;
+            }
+
+            list.innerHTML = html;
+        }
+
+        function actualizarStats() {
+            const vendidas = boletas.filter(b => b.estado === 'Vendida');
+            const disponibles = boletas.filter(b => b.estado === 'Disponible');
+
+            document.getElementById('vendidas').textContent = vendidas.length;
+            document.getElementById('disponibles').textContent = disponibles.length;
+            document.getElementById('recaudado').textContent = '$' + (vendidas.length * PRECIO).toLocaleString();
+            
+            if (!ganadorActual) {
+                document.getElementById('ganadorDisplay').textContent = '❓';
+            }
+        }
+
+        // ============================================================
+        // INICIALIZAR
+        // ============================================================
+        window.onload = init;
+    </script>
+</body>
+</html>
